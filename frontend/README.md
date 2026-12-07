@@ -32,3 +32,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+
+## MCP and Orrery
+
+AZone is an [Orrery](https://dev-chat-beta.vercel.app) app: chat agents can search its products. Served by this Next.js app (the one deployed to Vercel):
+
+- `GET /.well-known/orrery-app.json`: the manifest (public, no secret).
+- `POST /mcp`: read-only MCP endpoint with tools `search_products` (query, category, min_price, max_price, limit up to 25) and `get_product` (id). Public product data only; every input is validated and capped.
+- Auth is `orrery-jwks`: Orrery signs each call (ES256) and the app verifies it against `https://dev-chat-beta.vercel.app/.well-known/jwks.json`. There is no secret to store or copy. Optional env: `ORRERY_URL` (if Orrery moves to a custom domain), `PUBLIC_BASE_URL` (default `https://a-zone.vercel.app`).
+- Code: `src/orrery/` (copy of the `orrery-app-kit` modules; the Express helper is removed and `.js` import suffixes dropped for webpack), tools in `src/orrery/azone.ts`. Data comes from `getProducts` (the backend API when `NEXT_PUBLIC_API_BASE_URL` is set, else `productsdb.json`).
+- Tests: `npm test`.
+
+**Register it in Orrery** (owner, no secret needed): open <https://dev-chat-beta.vercel.app/settings/apps?add=https%3A%2F%2Fa-zone.vercel.app>, wait for "Check app" to list the two tools, then click "Approve and add". Or paste `https://a-zone.vercel.app` into the add-app box on that page.
